@@ -22,12 +22,16 @@ ol{text-align:left;background:#fff;border-radius:14px;padding:18px 18px 18px 44p
 li{margin:8px 0}
 a{display:block;padding:14px;border-radius:12px;background:#003399;color:#fff;text-decoration:none;font-weight:bold}
 [hidden]{display:none}
+.sp{background:#003399}
+.sp main{padding-top:32vh}
+.sp img{width:150px;height:150px}
+.sp a{background:#fff;color:#003399;margin-top:28px}
 </style>
 </head>
 <body>
 <main>
 <img src="home-192.png" alt="">
-<h1 id="t">正在打開…</h1>
+<h1 id="t"></h1>
 <ol id="ios" hidden><li>按瀏覽器的「分享」（找不到就先按「⋯」）</li><li>往下滑，按「加入主畫面」</li><li>先看小圖：是<b>藍色夾板</b>才按「加入」；是灰色「源」就按取消，重新掃 QR 碼</li></ol>
 <ol id="and" hidden><li>用 Chrome 打開這一頁</li><li>按右上角「⋮」</li><li>按「加到主畫面」，再按「新增」</li></ol>
 <p id="m" hidden></p>
@@ -56,7 +60,14 @@ a{display:block;padding:14px;border-radius:12px;background:#003399;color:#fff;te
   // Android：桌面捷徑會用瀏覽器打開，分不出來，所以靠網址的 a=o；安裝中的分頁重新整理不轉址
   var setup = false;
   try { setup = sessionStorage.getItem('setup') === '1'; } catch (e) {}
-  if (home || (m[1] === 'o' && !ios && !setup)) { show('go'); location.replace(url); return; }
+  if (home || (m[1] === 'o' && !ios && !setup)) {
+    // 開場畫面只放圖示；正常會自己進去，8 秒還沒進去、或從系統按返回才出現按鈕
+    document.body.className = 'sp';
+    setTimeout(function () { show('go'); }, 8000);
+    addEventListener('pageshow', function (e) { if (e.persisted) show('go'); });
+    location.replace(url);
+    return;
+  }
   if (/\bLine\//i.test(ua)) {
     $('t').textContent = '請先用瀏覽器打開';
     show('m', '在 LINE 裡面不能加到桌面。請按右上角或右下角的「⋮」，選「用預設瀏覽器開啟」。');
