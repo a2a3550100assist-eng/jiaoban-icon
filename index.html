@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="交辦事項">
 <meta name="application-name" content="交辦事項">
 <meta name="theme-color" content="#003399">
@@ -27,7 +28,7 @@ a{display:block;padding:14px;border-radius:12px;background:#003399;color:#fff;te
 <main>
 <img src="home-192.png" alt="">
 <h1 id="t">正在打開…</h1>
-<ol id="ios" hidden><li>按瀏覽器的「分享」（找不到就先按「⋯」）</li><li>往下滑，按「加入主畫面」</li><li>名稱是「交辦事項」，按「加入」</li></ol>
+<ol id="ios" hidden><li>按瀏覽器的「分享」（找不到就先按「⋯」）</li><li>往下滑，按「加入主畫面」</li><li>先看小圖：是<b>藍色夾板</b>才按「加入」；是灰色「源」就按取消，重新掃 QR 碼</li></ol>
 <ol id="and" hidden><li>用 Chrome 打開這一頁</li><li>按右上角「⋮」</li><li>按「加到主畫面」，再按「新增」</li></ol>
 <p id="m" hidden></p>
 <a id="go" hidden>打開我的交辦</a>
@@ -50,17 +51,22 @@ a{display:block;padding:14px;border-radius:12px;background:#003399;color:#fff;te
   var url = 'https://script.google.com/macros/s/' + m[2] + '/exec?u=' + m[3] + '&go=m%3Dall';
   $('go').href = url;
   var ua = navigator.userAgent, home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (m[1] === 'o' || home) { show('go'); location.replace(url); return; }
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  // iPhone：從桌面圖示打開（home）才轉址；在瀏覽器裡一律停在這頁，不然會把 Google 那頁加到桌面（灰色「源」）
+  // Android：桌面捷徑會用瀏覽器打開，分不出來，所以靠網址的 a=o；安裝中的分頁重新整理不轉址
+  var setup = false;
+  try { setup = sessionStorage.getItem('setup') === '1'; } catch (e) {}
+  if (home || (m[1] === 'o' && !ios && !setup)) { show('go'); location.replace(url); return; }
   if (/\bLine\//i.test(ua)) {
     $('t').textContent = '請先用瀏覽器打開';
     show('m', '在 LINE 裡面不能加到桌面。請按右上角或右下角的「⋮」，選「用預設瀏覽器開啟」。');
     return;
   }
-  // 先把網址換成「打開」那一種，加到桌面存的就是它：之後點圖示直接進交辦
+  try { sessionStorage.setItem('setup', '1'); } catch (e) {}
+  // 加到桌面存的是這個網址
   history.replaceState(null, '', location.pathname + '#a=o&d=' + m[2] + '&u=' + m[3]);
   $('t').textContent = '把「交辦事項」加到手機桌面';
-  show(/android/i.test(ua) ? 'and' : 'ios');
-  show('go', '先打開看看');
+  show(ios ? 'ios' : 'and');
 })();
 </script>
 </body>
