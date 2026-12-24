@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>交辦事項</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="交辦事項">
+<meta name="application-name" content="交辦事項">
+<meta name="theme-color" content="#003399">
+<link rel="apple-touch-icon" sizes="180x180" href="home-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="home-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="home-512.png">
+<style>
+body{margin:0;background:#f3f6fb;color:#1c2733;font:19px/1.7 -apple-system,"Microsoft JhengHei","Noto Sans TC",sans-serif}
+main{max-width:480px;margin:0 auto;padding:28px 20px;text-align:center}
+img{width:112px;height:112px;border-radius:24px}
+h1{font-size:25px;margin:14px 0}
+ol{text-align:left;background:#fff;border-radius:14px;padding:18px 18px 18px 44px;margin:16px 0}
+li{margin:8px 0}
+a{display:block;padding:14px;border-radius:12px;background:#003399;color:#fff;text-decoration:none;font-weight:bold}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="home-192.png" alt="">
+<h1 id="t">正在打開…</h1>
+<ol id="ios" hidden><li>按瀏覽器的「分享」（找不到就先按「⋯」）</li><li>往下滑，按「加入主畫面」</li><li>名稱是「交辦事項」，按「加入」</li></ol>
+<ol id="and" hidden><li>用 Chrome 打開這一頁</li><li>按右上角「⋮」</li><li>按「加到主畫面」，再按「新增」</li></ol>
+<p id="m" hidden></p>
+<a id="go" hidden>打開我的交辦</a>
+</main>
+<script>
+// 網址 # 後面：a＝安裝（s）或打開（o）、d＝系統代碼、u＝個人代碼。# 後面不會送到放網頁的主機。
+// ALLOW＝允許的系統代碼的 SHA-256，不是這個就不轉址。
+(async function () {
+  var ALLOW = '25da9a1e2987316d104a45ac17379a8c469ecab407df76ad367ed68cea9a6d0c';
+  var $ = function (i) { return document.getElementById(i); };
+  var show = function (i, s) { if (s) $(i).textContent = s; $(i).hidden = false; };
+  var ask = function () { $('t').textContent = '這個連結不能用'; show('m', '請回 LINE 重新打開您的連結。'); };
+  var m = /^#a=([so])&d=([\w-]{20,120})&u=([0-9a-f]{8})$/.exec(location.hash);
+  if (!m) return ask();
+  try {
+    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[2]));
+    var h = Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+    if (h !== ALLOW) return ask();
+  } catch (e) { return ask(); }
+  var url = 'https://script.google.com/macros/s/' + m[2] + '/exec?u=' + m[3] + '&go=m%3Dall';
+  $('go').href = url;
+  var ua = navigator.userAgent, home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (m[1] === 'o' || home) { show('go'); location.replace(url); return; }
+  if (/\bLine\//i.test(ua)) {
+    $('t').textContent = '請先用瀏覽器打開';
+    show('m', '在 LINE 裡面不能加到桌面。請按右上角或右下角的「⋮」，選「用預設瀏覽器開啟」。');
+    return;
+  }
+  // 先把網址換成「打開」那一種，加到桌面存的就是它：之後點圖示直接進交辦
+  history.replaceState(null, '', location.pathname + '#a=o&d=' + m[2] + '&u=' + m[3]);
+  $('t').textContent = '把「交辦事項」加到手機桌面';
+  show(/android/i.test(ua) ? 'and' : 'ios');
+  show('go', '先打開看看');
+})();
+</script>
+</body>
+</html>
