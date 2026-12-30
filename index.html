@@ -90,14 +90,30 @@ if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) do
   var $ = function (i) { return document.getElementById(i); };
   var show = function (i, s) { if (s) $(i).textContent = s; $(i).hidden = false; };
   var ask = function () { document.documentElement.className = ''; $('t').textContent = '這個連結不能用'; show('m', '請回 LINE 重新打開您的連結。\nHãy mở lại liên kết từ LINE.\nกรุณาเปิดลิงก์ใหม่จาก LINE'); };
-  var m = /^#a=([so])&d=([\w-]{20,120})&u=([0-9a-f]{8})$/.exec(location.hash);
+  // a=v＝LINE 卡片、選單、信件的連結（直接打開）；後面可以帶 &go=（要打開的畫面）、&src=menu（從 LINE 選單）
+  // 在本頁打開系統（不跳到 Google，上面就不會有那塊提示）。系統畫好會送 jb-ready，收不到最久 10 秒也顯示
+  var embed = function (src) {
+    var f = document.createElement('iframe');
+    f.allow = 'camera; microphone; clipboard-write; fullscreen';
+    f.title = document.title;
+    f.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;border:0;opacity:0;z-index:9';
+    var done = function () { f.style.opacity = '1'; document.body.style.overflow = 'hidden'; };
+    addEventListener('message', function (e) { if (e.data === 'jb-ready') done(); });
+    setTimeout(done, 10000);
+    f.src = src;
+    document.body.appendChild(f);
+  };
+  var m = /^#a=([sov])&d=([\w-]{20,120})&u=([0-9a-f]{8})(?:&go=([\w%=.-]{1,300}))?(&src=menu)?$/.exec(location.hash);
+  // 同一個分頁換了另一個連結（只有 # 不同）要重新打開
+  addEventListener('hashchange', function () { location.reload(); });
   if (!m) return ask();
   try {
     var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[2]));
     var h = Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
     if (h !== ALLOW) return ask();
   } catch (e) { return ask(); }
-  var url = 'https://script.google.com/macros/s/' + m[2] + '/exec?u=' + m[3] + '&go=m%3Dall';
+  var q = /[?&]go=([\w%=.-]{1,300})(?:&|$)/.exec(location.search);
+  var url = 'https://script.google.com/macros/s/' + m[2] + '/exec?u=' + m[3] + '&go=' + (q ? q[1] : m[4] || 'm%3Dall') + (m[5] || '');
   $('go').href = url;
   var ua = navigator.userAgent, home = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -105,7 +121,7 @@ if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) do
   // Android：桌面捷徑會用瀏覽器打開，分不出來，所以靠網址的 a=o；安裝中的分頁重新整理不轉址
   var setup = false;
   try { setup = sessionStorage.getItem('setup') === '1'; } catch (e) {}
-  if (home || (m[1] === 'o' && !ios && !setup)) {
+  if (m[1] === 'v' || home || (m[1] === 'o' && !ios && !setup)) {
     // 開場畫面只放圖示；正常會自己進去，10 秒還沒進去、或從系統按返回才出現按鈕
     document.documentElement.className = 'sp';
     setTimeout(function () { show('go', '等太久？按這裡打開'); }, 10000);
@@ -117,7 +133,7 @@ if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) do
       }),
       new Promise(function (r) { setTimeout(r, 300); })
     ]);
-    location.replace(url);
+    embed(url);
     return;
   }
   if (/\bLine\//i.test(ua)) {
