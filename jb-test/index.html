@@ -13,7 +13,7 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#f3f6fb;color:#1c2733;font:19px/1.7 -apple-system,"Microsoft JhengHei",sans-serif}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2;background:transparent}
-#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:1;font-weight:bold}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:3;background:#f3f6fb;font-weight:bold}
 #ld img{width:96px;height:96px;border-radius:22px}
 #ld i{width:38px;height:38px;border:5px solid #c9d3e0;border-top-color:#1f3a5f;border-radius:50%;animation:rot 1s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -45,6 +45,10 @@ input{border:2px solid #8a9aa4}button{border:0;background:#1f3a5f;color:#fff;fon
       $('f').hidden = true; open();
     }; return; }
     $('ld').hidden = false;
+    // 交辦畫好會送 jb-ready；收不到（例如連結不對的畫面）最久 15 秒也收掉
+    var done = function () { $('ld').hidden = true; };
+    addEventListener('message', function (e) { if (e.data === 'jb-ready') done(); });
+    setTimeout(done, 15000);
     var f = document.createElement('iframe');
     f.allow = 'camera; microphone';
     f.title = '交辦系統';
