@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>人事差勤</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="人事差勤"><meta name="application-name" content="人事差勤"><meta name="theme-color" content="#4b0fa3">
+<link rel="apple-touch-icon" sizes="180x180" href="home-180.png"><link rel="icon" type="image/png" sizes="48x48" href="bookmark-48.png"><link rel="icon" type="image/png" sizes="192x192" href="home-192.png"><link rel="icon" type="image/png" sizes="512x512" href="home-512.png">
+<style>html,body{height:100%;margin:0}body{background:#f3ecfd;color:#27114a;font:17px/1.6 -apple-system,"Microsoft JhengHei","Noto Sans TC","Leelawadee UI",sans-serif}[hidden]{display:none!important}
+#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3ecfd}#ld{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(160deg,#7a27ea,#3d0f94);color:#fff;font-size:19px;font-weight:700;z-index:2}#ld img{width:120px;height:120px;border-radius:27px}#ld i{width:34px;height:34px;border:4px solid #ffffff4d;border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+main{max-width:460px;margin:0 auto;padding:22px 18px 40px}main>img{width:84px;height:84px;border-radius:19px}h1{font-size:21px;margin:8px 0}h2{font-size:18px;margin:20px 0 4px}ol{margin:0;padding-left:24px}li{margin:7px 0}small{display:block;color:#5d4978;font-size:14px}.t{background:#fff4d6;border:2px solid #e6b43c;border-radius:14px;padding:10px 14px}button{font:inherit;font-weight:700;border:0;border-radius:14px;background:#5b12d4;color:#fff;padding:10px 20px;margin-top:20px}</style></head><body>
+<div id="ld"><img src="home-192.png" alt=""><i></i><span>系統載入中…</span></div><iframe id="f" title="人事差勤管理系統" hidden allow="clipboard-write"></iframe>
+<main id="s" hidden><img src="home-192.png" alt=""><h1>把「人事差勤」加到手機桌面</h1><div class="t">只是要打開系統，請按最下面的「打開系統」。<small>Chỉ muốn mở hệ thống thì bấm nút dưới cùng.<br>ถ้าต้องการเปิดระบบ กดปุ่มล่างสุด</small></div>
+<h2>安卓手機（Android）</h2><ol><li>按右上角的 <b>⋮</b><small>Bấm ⋮ ở góc trên bên phải / กด ⋮ มุมขวาบน</small></li><li>按「<b>加到主畫面</b>」或「安裝應用程式」<small>Thêm vào màn hình chính / เพิ่มลงในหน้าจอหลัก</small></li><li>按「新增」<small>Thêm / เพิ่ม</small></li></ol>
+<h2>蘋果手機（iPhone）</h2><ol><li>按下面的分享 <b>□↑</b><small>Bấm nút chia sẻ / กดปุ่มแชร์</small></li><li>往下找「<b>加入主畫面</b>」<small>Thêm vào MH chính / เพิ่มไปยังหน้าจอโฮม</small></li><li>按右上角「加入」<small>Thêm / เพิ่ม</small></li></ol><button id="o">打開系統</button></main>
+<main id="x" hidden><h1>請回 LINE，從「開啟我的連結」打開</h1><small>Hãy quay lại LINE và mở từ「開啟我的連結」<br>กลับไปที่ LINE แล้วเปิดจาก「開啟我的連結」</small></main>
+<script>
+// # 後面：a＝s 教學、o 或 v 打開；k＝個人代碼、d＝系統代碼（不會送到放網頁的主機）。只認得自己的系統，不是這個就不打開。
+(async function(){var ALLOW='fc562a914b8b4dd3b8b960f313d8e03aae80fe276d030c1f245431ad936faefb',K='leave-shell',$=function(i){return document.getElementById(i)},q={};location.hash.slice(1).split('&').forEach(function(s){var i=s.indexOf('=');if(i>0)q[s.slice(0,i)]=s.slice(i+1)});
+var ok=/^[\w-]{20,120}$/.test(q.d||'')&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(q.d)))).map(function(b){return b.toString(16).padStart(2,'0')}).join('')===ALLOW;
+if(!ok){$('ld').hidden=true;$('x').hidden=false;return}
+var k=/^[0-9a-f]{64}$/.test(q.k||'')?q.k:'',f=$('f');function open_(){$('s').hidden=true;$('ld').hidden=false;f.hidden=false;f.onload=function(){setTimeout(function(){$('ld').hidden=true},900)};f.src='https://script.google.com/macros/s/'+q.d+'/exec'}
+// 幫系統記住登入：只收、只回給框裡面的系統
+addEventListener('message',function(e){var m=e.data;if(!m||m.leave!==1||!/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(e.origin)||f.hidden)return;$('ld').hidden=true;try{if(m.ask){var t=k;if(!t)try{t=localStorage.getItem(K)}catch(y){}e.source.postMessage({leave:1,token:t||'',link:!!k},e.origin)}else if(m.token===''){k='';localStorage.removeItem(K)}else if(/^[0-9a-f]{64}$/.test(m.token))localStorage.setItem(K,m.token)}catch(x){}});
+var alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;if(q.a==='s'&&!alone){history.replaceState(null,'','#a=o&d='+q.d+(k?'&k='+k:''));$('ld').hidden=true;$('s').hidden=false;$('o').onclick=open_}else open_()})();
+</script></body></html>
