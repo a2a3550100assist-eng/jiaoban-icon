@@ -7,6 +7,7 @@ document.getElementById('f').onload = function () {
   this.contentWindow.eval(`(() => {
     const day = n => { let d = DB.today; while (n) { d = L.add(d, 1); if (L.work(db(), d)) n--; } return d; }, mk = (name, kind, d, reason, end) => { const f = { id: nextNo(), name, kind, from: d, to: d, start: '0750', end: end || '1650', reason, agents: (DB.agents[name] || []).map(a => ({ job: a.job, who: a.who })), signs: {}, log: [], sentAt: nowText() }; f.hours = L.total(db(), f); store.forms.unshift(f); Flow.sign(f, name, 'x', DB.people, nowText()); let g = 0; while (g++ < 6) { const w = Flow.waiting(f, DB.people).map(s => s.who).filter(x => x !== '周建國'); if (!w.length) break; w.forEach(x => Flow.sign(f, x, 'x', DB.people, nowText())); } return f; };
     store.forms = []; store.locks = []; mk('李大同', '年假', day(3), ''); mk('張小琪', '事假', day(3), '家裡有事'); mk('陳淑芬', '年假', day(5), ''); mk('陳淑芬', '事假', day(8), '家裡有事', '1150');
+    DB.people['周建國'].hr = true;   // 給老闆測試：全部功能都開（只有這個試用頁；正式的權限在系統裡另外設）
     save(); pop = ''; TR = null; document.querySelector('#tour').innerHTML = ''; swapMe('周建國');
     seenS('tourD', 1); seenS('tourP', 1); try { seenS('news', NEWS[0].v); } catch (e) {}   // 不跳第一次教學，直接看到等他簽名
     go('home');
